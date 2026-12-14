@@ -1,0 +1,5 @@
+/* remove spacing between paragraphs and lists */
+.article-content p:has(+ ul),
+.article-content p:has(+ ol) {
+    margin-bottom: 0px;
+}
