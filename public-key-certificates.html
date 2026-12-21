@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" type="text/css" href="/theme/css/elegant.prod.9e9d5ce754.css" media="screen">
+        <link rel="stylesheet" type="text/css" href="/theme/css/custom.css" media="screen">
+
+        <link rel="dns-prefetch" href="//fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+
+        <meta name="author" content="0xfadeef" />
+
+        <meta property="og:type" content="article" />
+        <meta name="twitter:card" content="summary">
+
+<meta name="keywords" content=", cryptography, " />
+
+<meta property="og:title" content="Public key certificates "/>
+<meta property="og:url" content="/public-key-certificates.html" />
+<meta property="og:description" content="The problem: when sharing the public key, the receiver must be sure that the key actually belongs to its supposed owner (someone who is in possession of corresponding private key). Without authentication, the receiver is not able to identify the person or entity at the other end of the communication …" />
+<meta property="og:site_name" content="Poindexter&#39;s Notes" />
+<meta property="og:article:author" content="0xfadeef" />
+<meta property="og:article:published_time" content="2026-12-19T16:04:24.305216-05:00" />
+<meta property="og:article:modified_time" content="2010-12-05T19:30:00-05:00" />
+<meta name="twitter:title" content="Public key certificates ">
+<meta name="twitter:description" content="The problem: when sharing the public key, the receiver must be sure that the key actually belongs to its supposed owner (someone who is in possession of corresponding private key). Without authentication, the receiver is not able to identify the person or entity at the other end of the communication …">
+
+        <title>Public key certificates  · Poindexter&#39;s Notes
+</title>
+
+
+
+    </head>
+    <body>
+        <div id="content">
+            <div class="navbar navbar-static-top">
+                <div class="navbar-inner">
+                    <div class="container-fluid">
+                        <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </a>
+                        <a class="brand" href="/"><span class=site-name>Poindexter's Notes</span></a>
+                        <div class="nav-collapse collapse">
+                            <ul class="nav pull-right top-menu">
+                                <li >
+                                    <a href=
+                                       "/"
+                                    >Home</a>
+                                </li>
+                                <li ><a href="/categories.html">Categories</a></li>
+                                <li ><a href="/tags.html">Tags</a></li>
+                                <li ><a href="/archives.html">Archives</a></li>
+                                <li><form class="navbar-search" action="/search.html" onsubmit="return validateForm(this.elements['q'].value);"> <input type="text" class="search-query" placeholder="Search" name="q" id="tipue_search_input"></form></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid">
+                <div class="row-fluid">
+                    <div class="span1"></div>
+                    <div class="span10">
+<article itemscope>
+<div class="row-fluid">
+    <header class="page-header span10 offset2">
+        <h1>
+            <a href="/public-key-certificates.html">
+                Public key certificates
+            </a>
+        </h1>
+    </header>
+</div>
+
+<div class="row-fluid">
+        <div class="span8 offset2 article-content">
+            
+            <!-- Public key certificates -->
+
+<p><strong>The problem</strong>: when sharing the public key, the receiver must be sure that the key actually belongs to its supposed owner (someone who is in possession of corresponding private key). Without authentication, the receiver is not able to identify the person or entity at the other end of the communication channel, which makes key exchange susceptible to MITM attacks. The attacker, which can monitor and alter the messages between communicating parties, can spoof the identity of the sender by replacing their public key with the one the attacker holds the ownership of.</p>
+<hr>
+<p><em>Certificate</em> is an electronic document used to prove the validity of a public key. It creates a link between the key and the entity that owns that key through a digital signature.</p>
+<p>Format specifications:</p>
+<ul>
+<li>The most common format is <a href="https://en.wikipedia.org/wiki/X.509"><em>X.509</em></a>. It is used in many Internet protocols including TLS/SSL.</li>
+<li>OpenSSH and <a href="https://users.ece.cmu.edu/~adrian/630-f04/PGP-intro.html#p16">PGP</a>/OpenPGP use their own custom certificate formats.</li>
+<li>There are several other less known formats, e.g., <a href="https://theworld.com/~cme/html/spki.html">SPKI/SDSI</a>.</li>
+</ul>
+<p>X.509 standard uses <a href="https://en.wikipedia.org/wiki/ASN.1"><em>ASN.1</em></a> IDL to define the following structure of public key certificate:</p>
+<div class="highlight"><pre><span></span><code>Certificate
+  Version
+  Serial Number
+  Signature Algorithm
+  Issuer
+  Validity
+    Not Before
+    Not After
+  Subject
+  Subject Public Key Info
+    Public Key Algorithm
+    Public-Key
+  X509v3 extensions (optional)
+    ...
+Signature Algorithm
+Signature
+</code></pre></div>
+
+<p><strong>Re</strong>: The reason why "Signature Algorithm" field is duplicated is to provide protection against algorithm substitution attacks. Brief explanation can be found <a href="https://security.stackexchange.com/a/115334">here</a> and <a href="https://security.stackexchange.com/a/24796">here</a>.</p>
+<p>In summary, X.509 certificate contains:</p>
+<ul>
+<li>identity of <em>the issuer</em> (entity that verified certificate's contents)</li>
+<li>identity of <em>the subject</em> (the owner of the key)</li>
+<li><em>the key</em> and the algorithm it can be used with</li>
+<li>digital <em>signature</em> of the issuer</li>
+</ul>
+<p>Certificates are distributed as files. For X.509 certificate files several formats exist:</p>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/X.690#DER_encoding"><em>DER</em></a> (.cer, .der, .crt): ASN.1 standard encoding format.</li>
+<li><a href="https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail"><em>PEM</em></a> (.pem, .crt, .key): base64 encoded DER data.</li>
+<li><a href="https://en.wikipedia.org/wiki/PKCS_7">PKCS #7</a> (.p7b): ASN.1 data structure which serves as a container for arbitrary signed and/or encrypted data, e.g., X.509 certificate(s). It can be encoded in DER or PEM format.</li>
+<li><a href="https://en.wikipedia.org/wiki/PKCS_12">PKCS #12</a> (.pfx, .p12): another ASN.1 container. Commonly used to bundle a private key with its X.509 certificate.</li>
+</ul>
+<p>By signing the certificate, the issuer authenticates the binding between public key and its owner (the subject). The issuer acts as <a href="https://en.wikipedia.org/wiki/Trusted_third_party"><em>trusted third party</em></a>. Anyone who uses the certificate can trust the information in that certificate to the same extent that they trust the issuer who signed it.</p>
+<p>A special case is a <em>self-signed</em> certificates, where the subject and issuer identify the same entity, so that the certificate's signature can be verified with subject's own public key.</p>
+<hr>
+<p><strong>Back to the problem</strong>: Receiver obtains the certificate signed by the trusted issuer and verifies the signature using issuer's public key. A valid signature serves as a proof that certificate has not been tampered with and, therefore, certificate's public key does in fact belong to the entity certificate was issued to. Responsible issuer must verify the identity of the subject before issuing the certificate, so the attacker won't be able to acquire certificate under a false identity.</p>
+<hr>
+<p>There exist several models with different approaches to the choosing of trusted issuer:</p>
+<ul>
+<li>
+<p><a href="https://en.wikipedia.org/wiki/Public_key_infrastructure"><em>Public key infrastructure (PKI)</em></a> —  users apply to the central authority that verifies their identities and issues the certificates. Used in secure network protocols (<em>SSL/TLS</em>), encrypted e-mail communication (<em>S/MIME</em>), virtual private networks (<em>VPN</em>), <a href="https://en.wikipedia.org/wiki/Code_signing">code signing</a> and many other areas.</p>
+</li>
+<li>
+<p><a href="https://en.wikipedia.org/wiki/Web_of_trust"><em>Web of Trust</em></a> — users establish trust relationships with each other based on personal knowledge and reputation. Any user can sign another user's certificate if he's willing to vouch for authenticity of another user's public key. Used in <em>PGP</em> and <a href="https://www.openpgp.org"><em>OpenPGP</em></a>-compliant systems.</p>
+</li>
+</ul>
+<p>The integral part of <em>PKI</em> is <a href="https://en.wikipedia.org/wiki/Certificate_authority"><em>Certificate authority (CA)</em></a> — an organization that acts as a trusted issuer and signs, issues and <strong>revokes</strong> the certificates. <em>CA</em> can perform identity verifications directly or delegate this task to another organization within <em>PKI</em> called <em>Registration authority (RA)</em>.</p>
+<blockquote>
+<p>In essence, the certificate authority is responsible for saying "yes, this person is who they say they are, and we, the CA, certify that".</p>
+</blockquote>
+<hr>
+<p>The receiver can trust the subject's public key as long as they trust the issuer and can verify that the public key used to validate the certificate's signature actually belongs to the issuer, which essentially presents the same problem we started with. To confirm the authenticity of the issuer's public key, receiver can rely on another certificate issued by a higher-level CA. This creates a <strong>chain of trust</strong> (aka <em>certification path</em>): an ordered list of certificates, where the <em>Issuer</em> of each certificate (except the first one) matches the <em>Subject</em> of the previous certificate in the list.</p>
+<p><strong>Re</strong>: The receiver should verify that the certificate identifies the intended subject, normally through the <em>Subject Alternative Name (SAN)</em> extension or <em>Common Name (CN)</em> attribute in the <em>Subject</em> field.</p>
+<p>The first certificate in the chain is called a <em>root certificate</em>. Root certificates are self-signed and serve as <a href="https://en.wikipedia.org/wiki/Trust_anchor">trust anchors</a>, meaning that their trust is not derived, but assumed. Root certificates are trusted because normally they are distributed through secure channels; for example, some web browsers and most operating systems come with a built-in bundle of root certificates.</p>
+<p>The last certificate in the chain is called <em>end-entity (leaf) certificate</em>. End-entity certificates include a special flag in <a href="https://www.rfc-editor.org/info/rfc5280/#section-4.2.1.9">Basic Constraints</a> extension, which indicates that the certificate's subject is not a CA and its public key can not be used to verify signatures on other certificates (which effectively marks the end of the chain).</p>
+<p><strong>Re</strong>: Fetch and print server's leaf certificate (without <a href="https://en.wikipedia.org/wiki/Server_Name_Indication">SNI</a>): <code>$ openssl s_client example.com:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 -text</code></p>
+<p><strong>Re</strong>: When establishing SSL connection, the server authenticates itself to the client by presenting its certificate. Normally, the server transmits the entire certificate chain in the <code>Certificate</code> <a href="https://www.rfc-editor.org/info/rfc9846/#section-4.5.1">message</a> sent during the handshake. The chain <em>may</em> include the root CA certificate, although it is typically omitted.</p>
+<hr>
+<p>Let’s walk through the logic again:</p>
+<ol>
+<li>The certificate serves as a proof that the public key belongs to the certificate's <em>subject</em>. When issued, the certificate is digitally signed to protect its integrity.</li>
+<li>To ensure the certificate is legitimate, we need to verify its signature <em>and</em> confirm that it was signed by a trusted party (the certificate's <em>issuer</em>), rather than a malicious actor.</li>
+<li>To confirm that the certificate was signed by its <em>issuer</em>, we need to prove that the public key used to verify the signature belongs to the <em>issuer</em>.</li>
+<li>The public key ownership is asserted via another certificate, whose subject is the <em>issuer</em>. The  <em>issuer</em>'s key is authentic if this second certificate is inherently trusted. Otherwise, goto 1.</li>
+</ol>
+<p>Described algorythm is a simplified view on the <a href="https://en.wikipedia.org/wiki/Certification_path_validation_algorithm">certification path validation process</a>, which involves additional checks, such as verifying validity dates on certificates, looking up CRLs, etc.</p>
+
+
+             
+ 
+            
+            
+            
+
+
+
+
+
+
+
+            <hr/>
+        </div>
+        <section id="article-sidebar" class="span2">
+            <h4>Published</h4>
+            <time itemprop="dateCreated" datetime="2026-12-19T16:04:24.305216-05:00">Sat 19 December 2026</time>
+
+            <h4>Category</h4>
+            <a class="category-link" href="/categories.html#cryptography-ref">cryptography</a>
+            
+
+
+
+
+
+            
+
+
+
+
+
+        </section>
+</div>
+</article>
+<!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe.
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+
+        <!-- Container that holds slides.
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <!--  Controls are self-explanatory. Order can be changed. -->
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                <!-- Preloader demo https://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                      <div class="pswp__preloader__cut">
+                        <div class="pswp__preloader__donut"></div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>                    </div>
+                    <div class="span1"></div>
+                </div>
+            </div>
+        </div>
+<footer>
+
+
+
+
+    <div id="fpowered">
+        Powered by: <a href="http://getpelican.com/" title="Pelican Home Page" target="_blank" rel="nofollow noopener noreferrer">Pelican</a>
+        Theme: <a href="https://elegant.oncrashreboot.com/" title="Theme Elegant Home Page" target="_blank" rel="nofollow noopener noreferrer">Elegant</a>
+    </div>
+</footer>            <script src="//code.jquery.com/jquery.min.js"></script>
+        <script src="//netdna.bootstrapcdn.com/twitter-bootstrap/2.3.2/js/bootstrap.min.js"></script>
+        <script src="/theme/js/elegant.prod.9e9d5ce754.js"></script>
+        <script>
+            function validateForm(query)
+            {
+                return (query.length > 0);
+            }
+        </script>
+
+    <script>
+    (function () {
+        if (window.location.hash.match(/^#comment-\d+$/)) {
+            $('#comment_thread').collapse('show');
+        }
+    })();
+    window.onhashchange=function(){
+        if (window.location.hash.match(/^#comment-\d+$/))
+            window.location.reload(true);
+    }
+    $('#comment_thread').on('shown', function () {
+        var link = document.getElementById('comment-accordion-toggle');
+        var old_innerHTML = link.innerHTML;
+        $(link).fadeOut(200, function() {
+            $(this).text('Click here to hide comments').fadeIn(200);
+        });
+        $('#comment_thread').on('hidden', function () {
+            $(link).fadeOut(200, function() {
+                $(this).text(old_innerHTML).fadeIn(200);
+            });
+        })
+    })
+</script>
+
+    </body>
+    <!-- Theme: Elegant built for Pelican
+        License : MIT -->
+</html>
