@@ -1,0 +1,17 @@
+name: Build Pelican site
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+jobs:
+  deploy:
+    uses: getpelican/pelican/.github/workflows/github_pages.yml@4.12.0
+    with:
+      settings: "publishconf.py"
+      requirements: "pelican[markdown]==4.12.0 pelican-markdown-include==1.0.6"
+      theme: "https://github.com/Pelican-Elegant/elegant.git"
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
