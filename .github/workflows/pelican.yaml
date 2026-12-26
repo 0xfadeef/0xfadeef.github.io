@@ -11,6 +11,7 @@ jobs:
       settings: "publishconf.py"
       requirements: "pelican[markdown]==4.12.0 pelican-markdown-include==1.0.6"
       theme: "https://github.com/Pelican-Elegant/elegant.git"
+      theme-checkout: "V5.4.0"
     permissions:
       contents: read
       pages: write
